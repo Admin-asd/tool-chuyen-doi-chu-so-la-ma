@@ -1,0 +1,520 @@
+<!doctype html>
+<!-- Vị trí file: wp-content/gb-tools/converters/cong-cu-chuyen-doi-chu-so-la-ma.html -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ chuyển đổi chữ số La Mã online - Giải thích từng bước</title>
+<meta name="description" content="Chuyển đổi qua lại giữa chữ số La Mã và số Ả Rập (1–4999), hỗ trợ chuỗi số và ngày tháng như 20-11-2000, kèm phân tích trực quan từng bước và bảng số La Mã 1–100.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #fdca1e; --color-primary-hover: #e8b008; --color-primary-soft: #fffbeb;
+    --color-primary-ink: #9c6406; --color-ink: #0f172a; --color-neutral: #e2e8f0;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+<main class="mx-auto max-w-4xl p-4 sm:p-6 space-y-6">
+
+  <!-- 1. KHUNG NHẬP LIỆU CHUYỂN ĐỔI -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+    <div class="space-y-1">
+      <h1 class="text-lg sm:text-xl font-bold text-ink">Công cụ chuyển đổi chữ số La Mã</h1>
+      <p class="text-xs sm:text-sm text-slate-500">Nhập số La Mã hoặc số bên dưới để chuyển đổi qua lại, kèm giải thích từng bước (hỗ trợ số từ 1–4999, chuỗi số và ngày tháng).</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <label for="romanInput" class="text-sm font-bold text-ink shrink-0 sm:w-14">Số:</label>
+      <input type="text" id="romanInput" value="MCMXCII" placeholder="VD: MCMXCII, 2026, X XXIII XVII hoặc 20-11-2000" onkeydown="if(event.key==='Enter') convertInput()" class="flex-1 rounded-xl border border-neutral px-4 py-3 text-base font-mono font-bold text-ink uppercase outline-none focus:border-primary bg-white">
+    </div>
+
+    <button type="button" onclick="convertInput()" class="w-full min-h-12 rounded-xl bg-primary hover:bg-primary-hover px-6 font-bold text-sm text-ink shadow-xs cursor-pointer transition-colors">
+      Chuyển đổi
+    </button>
+
+    <!-- Dòng tóm tắt nhanh ngay dưới nút giống ảnh mẫu -->
+    <div id="quickInlineResult" class="text-base sm:text-lg font-mono font-bold text-primary-ink pt-1">
+      MCMXCII = 1992
+    </div>
+
+    <!-- Lưới Năm 1990–2039 -->
+    <div class="border-t border-neutral pt-5 space-y-3">
+      <div class="space-y-0.5">
+        <div class="font-bold text-sm sm:text-base text-ink">Số La Mã cho các năm 1990–2039</div>
+        <div class="text-xs text-slate-500">Chạm vào một năm để chuyển đổi và xem các bước.</div>
+      </div>
+
+      <div id="yearsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+        <!-- Render JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HÃY THỬ CÁC VÍ DỤ NÀY -->
+  <div class="rounded-2xl border border-dashed border-amber-300 bg-primary-soft/60 p-5 space-y-3.5">
+    <div class="text-xs sm:text-sm font-bold text-primary-ink">Hãy thử các ví dụ này:</div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+      <button type="button" onclick="tryExample('MMXXVI')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs space-y-0.5">
+        <div class="font-mono font-bold text-xs sm:text-sm text-ink">MMXXVI</div>
+        <div class="font-mono text-xs text-slate-500">(2026)</div>
+      </button>
+
+      <button type="button" onclick="tryExample('1994')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs sm:text-sm text-ink">1994</span>
+      </button>
+
+      <button type="button" onclick="tryExample('MCMXCIV')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs sm:text-sm text-ink">MCMXCIV</span>
+      </button>
+
+      <button type="button" onclick="tryExample('XIV')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs sm:text-sm text-ink">XIV</span>
+      </button>
+
+      <button type="button" onclick="tryExample('444')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs sm:text-sm text-ink">444</span>
+      </button>
+
+      <button type="button" onclick="tryExample('X XXIII XVII')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs text-ink">X XXIII XVII</span>
+      </button>
+
+      <button type="button" onclick="tryExample('20-11-2000')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft p-3 text-center transition-colors cursor-pointer shadow-2xs flex items-center justify-center">
+        <span class="font-mono font-bold text-xs text-ink">20-11-2000</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Thông báo lỗi (nếu nhập sai) -->
+  <div id="errorBox" class="hidden rounded-2xl border border-rose-300 bg-rose-50 p-4 text-xs sm:text-sm font-medium text-rose-800"></div>
+
+  <!-- 3. KẾT QUẢ CHUYỂN ĐỔI -->
+  <div id="resultSection" class="space-y-6">
+    <div class="rounded-2xl border border-amber-300 bg-primary-soft/50 p-6 shadow-xs space-y-5">
+      <div class="text-center font-bold text-base sm:text-lg text-primary-ink">Kết quả chuyển đổi</div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Thẻ Chữ số La Mã -->
+        <div class="rounded-2xl border-2 border-rose-500 bg-white p-6 text-center shadow-2xs space-y-2 relative">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600">CHỮ SỐ LA MÃ</div>
+          <div id="resRomanDisplay" class="text-2xl sm:text-4xl font-mono font-bold text-rose-700 break-words">MCMXCII</div>
+          <button type="button" onclick="copyText('resRomanDisplay', this)" class="mt-1 inline-flex items-center gap-1 rounded-lg border border-neutral bg-slate-50 hover:bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span>&#128203;</span>
+            <span>Sao chép</span>
+          </button>
+        </div>
+
+        <!-- Thẻ Số Ả Rập -->
+        <div class="rounded-2xl border-2 border-sky-600 bg-white p-6 text-center shadow-2xs space-y-2 relative">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700">SỐ Ả RẬP</div>
+          <div id="resArabicDisplay" class="text-2xl sm:text-4xl font-mono font-bold text-sky-700 break-words">1992</div>
+          <button type="button" onclick="copyText('resArabicDisplay', this)" class="mt-1 inline-flex items-center gap-1 rounded-lg border border-neutral bg-slate-50 hover:bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span>&#128203;</span>
+            <span>Sao chép</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GIẢI THÍCH TỪNG BƯỚC -->
+    <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+      <div class="border-b-2 border-primary pb-2 inline-block">
+        <h2 class="text-base sm:text-lg font-bold text-ink">Giải thích từng bước</h2>
+      </div>
+
+      <!-- Khung intro bước -->
+      <div class="rounded-2xl border-l-4 border-l-primary bg-primary-soft/60 p-4 space-y-1">
+        <div id="stepIntroTitle" class="font-bold text-sm sm:text-base text-ink">Đang chuyển đổi số La Mã: MCMXCII</div>
+        <div id="stepIntroDesc" class="text-xs sm:text-sm text-slate-600">Chúng tôi sẽ phân tích từng ký hiệu từ trái sang phải và áp dụng quy tắc trừ khi cần thiết.</div>
+      </div>
+
+      <!-- Danh sách các bước -->
+      <div id="stepsList" class="space-y-3.5">
+        <!-- Render JS -->
+      </div>
+
+      <!-- Phân tích trực quan -->
+      <div class="space-y-3 pt-2">
+        <div class="font-bold text-sm sm:text-base text-ink">Phân tích trực quan</div>
+        <div id="visualBreakdownBox" class="rounded-2xl bg-slate-50 border border-neutral p-5 flex flex-wrap items-center justify-center gap-3.5">
+          <!-- Render JS -->
+        </div>
+      </div>
+
+      <!-- Tính toán cuối cùng -->
+      <div class="rounded-2xl border border-rose-200 bg-rose-50/50 p-5 space-y-2.5">
+        <div class="font-bold text-sm sm:text-base text-ink">Tính toán cuối cùng</div>
+        <div id="finalCalcDesc" class="text-xs sm:text-sm text-slate-700">Cộng tất cả các giá trị: 1000 + 900 + 90 + 1 + 1 = 1992</div>
+        <div id="finalCalcEquation" class="rounded-xl border border-neutral bg-white px-4 py-3 font-mono font-bold text-sm text-ink">
+          MCMXCII = 1992
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. BẢNG KÝ HIỆU CƠ BẢN & BẢNG SỐ LA MÃ 1–100 -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="font-bold text-base text-ink">7 Ký hiệu cơ bản của chữ số La Mã</div>
+      <span class="text-xs text-slate-500">Chạm vào ký hiệu hoặc số bên dưới để thử ngay</span>
+    </div>
+
+    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2.5 text-center">
+      <button type="button" onclick="tryExample('I')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">I</div>
+        <div class="font-mono text-xs text-slate-600">1</div>
+      </button>
+      <button type="button" onclick="tryExample('V')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">V</div>
+        <div class="font-mono text-xs text-slate-600">5</div>
+      </button>
+      <button type="button" onclick="tryExample('X')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">X</div>
+        <div class="font-mono text-xs text-slate-600">10</div>
+      </button>
+      <button type="button" onclick="tryExample('L')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">L</div>
+        <div class="font-mono text-xs text-slate-600">50</div>
+      </button>
+      <button type="button" onclick="tryExample('C')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">C</div>
+        <div class="font-mono text-xs text-slate-600">100</div>
+      </button>
+      <button type="button" onclick="tryExample('D')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">D</div>
+        <div class="font-mono text-xs text-slate-600">500</div>
+      </button>
+      <button type="button" onclick="tryExample('M')" class="rounded-xl border border-neutral hover:border-primary bg-primary-soft/30 p-3 cursor-pointer">
+        <div class="font-mono font-bold text-lg text-primary-ink">M</div>
+        <div class="font-mono text-xs text-slate-600">1000</div>
+      </button>
+    </div>
+
+    <!-- Bảng số La Mã 1–100 (Thu gọn/mở rộng) -->
+    <div class="border-t border-neutral pt-4">
+      <button type="button" onclick="toggleTable100()" class="text-xs sm:text-sm font-bold text-primary-ink hover:underline cursor-pointer flex items-center gap-1.5">
+        <span id="tbl100Arrow">&#9656;</span>
+        <span>Xem bảng tra cứu chữ số La Mã từ 1 đến 100</span>
+      </button>
+
+      <div id="table100Grid" class="hidden mt-4 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-80 overflow-y-auto pr-1">
+        <!-- Render JS -->
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const ROMAN_VALUES = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  const ARABIC_TO_ROMAN_PAIRS = [
+    [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+    [100, 'C'],  [90, 'XC'],  [50, 'L'],  [40, 'XL'],
+    [10, 'X'],   [9, 'IX'],   [5, 'V'],   [4, 'IV'], [1, 'I']
+  ];
+
+  // Chuyển số nguyên 1..4999 sang La Mã kèm danh sách bước
+  function arabicToRomanDetailed(num) {
+    let remaining = num;
+    let roman = '';
+    const steps = [];
+    const tokens = [];
+
+    for (const [val, sym] of ARABIC_TO_ROMAN_PAIRS) {
+      while (remaining >= val) {
+        roman += sym;
+        remaining -= val;
+        const isSub = sym.length === 2;
+        steps.push({
+          type: isSub ? 'sub' : 'single',
+          title: isSub ? 'Cặp số trừ' : 'Giá trị chuẩn',
+          desc: isSub
+            ? `Tách giá trị ${val} bằng ký hiệu trừ "${sym}"`
+            : `Tách giá trị ${val} bằng ký hiệu "${sym}"`,
+          formula: `${val} → ${sym}`
+        });
+        tokens.push({ symbol: sym, value: val, isSub });
+      }
+    }
+    return { roman, arabic: num, steps, tokens };
+  }
+
+  // Kiểm tra chuỗi La Mã chuẩn (hỗ trợ đến 4999 -> MMMMCMXCIX)
+  function isValidRoman(str) {
+    return /^M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(str) && str.length > 0;
+  }
+
+  // Chuyển số La Mã sang Ả Rập kèm danh sách bước
+  function romanToArabicDetailed(rawRoman) {
+    const str = rawRoman.toUpperCase().trim();
+    if (!isValidRoman(str)) return null;
+
+    let i = 0;
+    let total = 0;
+    const steps = [];
+    const tokens = [];
+
+    while (i < str.length) {
+      const currSym = str[i];
+      const currVal = ROMAN_VALUES[currSym];
+      const nextSym = str[i + 1];
+      const nextVal = nextSym ? ROMAN_VALUES[nextSym] : 0;
+
+      if (nextVal > currVal) {
+        const diff = nextVal - currVal;
+        const pair = currSym + nextSym;
+        total += diff;
+        steps.push({
+          type: 'sub',
+          title: 'Cặp số trừ',
+          desc: `Tìm thấy "${pair}" - Vì ${nextVal} > ${currVal}, chúng ta thực hiện phép trừ: ${nextVal} - ${currVal} = ${diff}`,
+          formula: `${currSym} (${currVal}) đứng trước ${nextSym} (${nextVal}) = ${diff}`
+        });
+        tokens.push({ symbol: pair, value: diff, isSub: true });
+        i += 2;
+      } else {
+        total += currVal;
+        steps.push({
+          type: 'single',
+          title: 'Giá trị đơn lẻ',
+          desc: `Ký hiệu "${currSym}" có giá trị ${currVal}`,
+          formula: `${currSym} = ${currVal}`
+        });
+        tokens.push({ symbol: currSym, value: currVal, isSub: false });
+        i += 1;
+      }
+    }
+
+    return { roman: str, arabic: total, steps, tokens };
+  }
+
+  function renderYearsGrid(activeYear) {
+    const grid = document.getElementById('yearsGrid');
+    let html = '';
+    for (let y = 1990; y <= 2039; y++) {
+      const r = arabicToRomanDetailed(y).roman;
+      const isSelected = (y === activeYear);
+      html += `
+        <button type="button" onclick="tryExample('${r}', ${y})" class="rounded-xl border ${isSelected ? 'border-primary bg-primary-soft/80 ring-1 ring-primary' : 'border-neutral bg-white hover:border-primary'} px-2.5 py-2 flex items-center justify-between gap-1 text-xs cursor-pointer transition-colors">
+          <span class="font-semibold text-slate-600">${y}</span>
+          <span class="font-mono font-bold text-primary-ink truncate">${r}</span>
+        </button>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderTable100() {
+    const grid = document.getElementById('table100Grid');
+    let html = '';
+    for (let n = 1; n <= 100; n++) {
+      const r = arabicToRomanDetailed(n).roman;
+      html += `
+        <button type="button" onclick="tryExample('${n}')" class="rounded-lg border border-neutral hover:border-primary bg-slate-50/50 hover:bg-primary-soft px-3 py-1.5 flex items-center justify-between text-xs cursor-pointer">
+          <span class="font-mono text-slate-500">${n}</span>
+          <span class="font-mono font-bold text-ink">${r}</span>
+        </button>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function toggleTable100() {
+    const tbl = document.getElementById('table100Grid');
+    const arrow = document.getElementById('tbl100Arrow');
+    const hidden = tbl.classList.toggle('hidden');
+    arrow.innerHTML = hidden ? '&#9656;' : '&#9662;';
+  }
+
+  function tryExample(val, highlightYear = null) {
+    document.getElementById('romanInput').value = val;
+    convertInput(highlightYear);
+  }
+
+  function showError(msg) {
+    const err = document.getElementById('errorBox');
+    err.textContent = msg;
+    err.classList.remove('hidden');
+    document.getElementById('resultSection').classList.add('hidden');
+  }
+
+  function convertInput(highlightYear = null) {
+    const raw = document.getElementById('romanInput').value.trim();
+    const errBox = document.getElementById('errorBox');
+    errBox.classList.add('hidden');
+
+    if (!raw) {
+      showError('Vui lòng nhập chữ số La Mã (VD: MCMXCII) hoặc số Ả Rập (VD: 1992).');
+      return;
+    }
+
+    // Tách chuỗi giữ nguyên dấu phân cách (dấu cách, dấu chấm, gạch ngang, gạch chéo, dấu phẩy)
+    const parts = raw.split(/([\s.\-\/,]+)/);
+    const dataTokens = parts.filter(p => p.trim().length > 0 && !/^[\s.\-\/,]+$/.test(p));
+
+    if (dataTokens.length === 0) {
+      showError('Không tìm thấy giá trị hợp lệ để chuyển đổi.');
+      return;
+    }
+
+    // Nhận diện chiều chuyển đổi: toàn số Ả Rập hay chữ số La Mã
+    const isAllArabic = dataTokens.every(t => /^\d+$/.test(t));
+    const isAllRoman = dataTokens.every(t => /^[ivxlcdmIVXLCDM]+$/.test(t));
+
+    if (!isAllArabic && !isAllRoman) {
+      showError('Chuỗi nhập vào không đồng nhất hoặc chứa ký tự không hợp lệ. Vui lòng chỉ nhập số La Mã (I, V, X, L, C, D, M) hoặc số nguyên từ 1 đến 4999.');
+      return;
+    }
+
+    const convertedItems = [];
+    const outRomanParts = [];
+    const outArabicParts = [];
+
+    for (const part of parts) {
+      if (!part || /^[\s.\-\/,]+$/.test(part)) {
+        outRomanParts.push(part);
+        outArabicParts.push(part);
+        continue;
+      }
+
+      if (isAllArabic) {
+        const num = parseInt(part, 10);
+        if (num < 1 || num > 4999) {
+          showError(`Số "${num}" nằm ngoài phạm vi hỗ trợ (1 – 4999). Lưu ý hệ La Mã cổ đại không có số 0.`);
+          return;
+        }
+        const detail = arabicToRomanDetailed(num);
+        convertedItems.push(detail);
+        outRomanParts.push(detail.roman);
+        outArabicParts.push(String(detail.arabic));
+      } else {
+        const detail = romanToArabicDetailed(part);
+        if (!detail) {
+          showError(`Chữ số La Mã "${part.toUpperCase()}" không đúng quy tắc chuẩn (ví dụ: không lặp V, L, D; tối đa 3 lần I, X, C, M).`);
+          return;
+        }
+        convertedItems.push(detail);
+        outRomanParts.push(detail.roman);
+        outArabicParts.push(String(detail.arabic));
+      }
+    }
+
+    const finalRomanStr = outRomanParts.join('');
+    const finalArabicStr = outArabicParts.join('');
+
+    // Cập nhật hiển thị
+    document.getElementById('quickInlineResult').textContent = isAllArabic
+      ? `${finalArabicStr} = ${finalRomanStr}`
+      : `${finalRomanStr} = ${finalArabicStr}`;
+
+    document.getElementById('resRomanDisplay').textContent = finalRomanStr;
+    document.getElementById('resArabicDisplay').textContent = finalArabicStr;
+
+    // Highlight năm trong lưới 1990–2039 nếu khớp
+    const singleArabic = convertedItems.length === 1 ? convertedItems[0].arabic : null;
+    renderYearsGrid(highlightYear || singleArabic);
+
+    // Giải thích từng bước
+    renderStepsExplanation(convertedItems, isAllArabic, finalRomanStr, finalArabicStr);
+
+    document.getElementById('resultSection').classList.remove('hidden');
+  }
+
+  function renderStepsExplanation(items, isArabicToRoman, finalRomanStr, finalArabicStr) {
+    const introTitle = document.getElementById('stepIntroTitle');
+    const introDesc = document.getElementById('stepIntroDesc');
+    const stepsList = document.getElementById('stepsList');
+    const visualBox = document.getElementById('visualBreakdownBox');
+    const finalDesc = document.getElementById('finalCalcDesc');
+    const finalEq = document.getElementById('finalCalcEquation');
+
+    if (items.length === 1) {
+      const item = items[0];
+      introTitle.textContent = isArabicToRoman
+        ? `Đang chuyển đổi số Ả Rập: ${item.arabic}`
+        : `Đang chuyển đổi số La Mã: ${item.roman}`;
+      introDesc.textContent = isArabicToRoman
+        ? 'Chúng tôi sẽ tách số từ hàng lớn nhất đến hàng nhỏ nhất và áp dụng ký hiệu trừ khi cần thiết.'
+        : 'Chúng tôi sẽ phân tích từng ký hiệu từ trái sang phải và áp dụng quy tắc trừ khi cần thiết.';
+
+      stepsList.innerHTML = item.steps.map((st, idx) => `
+        <div class="rounded-2xl border border-neutral border-l-4 ${st.type === 'sub' ? 'border-l-amber-500' : 'border-l-emerald-500'} bg-white p-4 shadow-2xs space-y-2">
+          <div class="font-bold text-sm text-ink">Bước ${idx + 1}: ${st.title}</div>
+          <div class="text-xs sm:text-sm text-slate-600">${st.desc}</div>
+          <div class="rounded-xl border border-neutral bg-slate-50 px-3.5 py-2 font-mono text-xs sm:text-sm font-semibold text-ink">
+            ${st.formula}
+          </div>
+        </div>
+      `).join('');
+
+      visualBox.innerHTML = item.tokens.map(tk => `
+        <div class="rounded-2xl border-2 ${tk.isSub ? 'border-amber-500 bg-primary-soft/40' : 'border-emerald-500 bg-white'} px-5 py-3.5 text-center shadow-2xs min-w-[76px]">
+          <div class="text-xl sm:text-2xl font-mono font-bold text-ink">${tk.symbol}</div>
+          <div class="text-xs font-mono font-bold ${tk.isSub ? 'text-primary-ink' : 'text-emerald-700'} mt-1">+ ${tk.value}</div>
+        </div>
+      `).join('');
+
+      if (isArabicToRoman) {
+        const sumParts = item.tokens.map(t => t.value).join(' + ');
+        finalDesc.textContent = `Ghép các ký hiệu tương ứng (${sumParts} = ${item.arabic}): ${item.roman}`;
+        finalEq.textContent = `${item.arabic} = ${item.roman}`;
+      } else {
+        const sumParts = item.tokens.map(t => t.value).join(' + ');
+        finalDesc.textContent = `Cộng tất cả các giá trị: ${sumParts} = ${item.arabic}`;
+        finalEq.textContent = `${item.roman} = ${item.arabic}`;
+      }
+    } else {
+      // Chuỗi nhiều phần hoặc ngày tháng (VD: X XXIII XVII hoặc 20-11-2000)
+      introTitle.textContent = isArabicToRoman
+        ? `Đang chuyển đổi chuỗi số Ả Rập: ${finalArabicStr}`
+        : `Đang chuyển đổi chuỗi số La Mã: ${finalRomanStr}`;
+      introDesc.textContent = 'Mỗi phần tử được phân tách và chuyển đổi độc lập, giữ nguyên dấu phân cách ban đầu.';
+
+      stepsList.innerHTML = items.map((it, idx) => {
+        const breakdownStr = it.tokens.map(t => `${t.symbol} (${t.value})`).join(' + ');
+        return `
+          <div class="rounded-2xl border border-neutral border-l-4 border-l-primary bg-white p-4 shadow-2xs space-y-2">
+            <div class="font-bold text-sm text-ink">Phần ${idx + 1}: ${isArabicToRoman ? it.arabic : it.roman} &rarr; ${isArabicToRoman ? it.roman : it.arabic}</div>
+            <div class="text-xs sm:text-sm text-slate-600">Phân tích chi tiết: ${breakdownStr}</div>
+            <div class="rounded-xl border border-neutral bg-slate-50 px-3.5 py-2 font-mono text-xs sm:text-sm font-semibold text-ink">
+              ${it.roman} = ${it.arabic}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      visualBox.innerHTML = items.map(it => `
+        <div class="rounded-2xl border-2 border-primary bg-white px-5 py-3.5 text-center shadow-2xs min-w-[92px]">
+          <div class="text-lg sm:text-xl font-mono font-bold text-ink">${it.roman}</div>
+          <div class="text-xs font-mono font-bold text-primary-ink mt-1">= ${it.arabic}</div>
+        </div>
+      `).join('');
+
+      finalDesc.textContent = 'Kết hợp các phần đã chuyển đổi theo đúng thứ tự dấu phân cách:';
+      finalEq.textContent = isArabicToRoman
+        ? `${finalArabicStr} = ${finalRomanStr}`
+        : `${finalRomanStr} = ${finalArabicStr}`;
+    }
+  }
+
+  function copyText(elId, btn) {
+    const text = document.getElementById(elId).textContent.trim();
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>&#10003;</span><span>Đã chép</span>';
+      setTimeout(() => { btn.innerHTML = orig; }, 1500);
+    });
+  }
+
+  // Khởi tạo mặc định giống ảnh mẫu: MCMXCII = 1992
+  renderYearsGrid(1992);
+  renderTable100();
+  convertInput(1992);
+</script>
+</body>
+</html>
